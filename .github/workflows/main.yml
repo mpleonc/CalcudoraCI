@@ -1,0 +1,7 @@
+name:Hola mundo
+on: push
+
+jobs:
+  hola_mundo:
+    runs-on: ubuntu-lates
+    steps:
