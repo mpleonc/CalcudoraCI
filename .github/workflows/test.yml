@@ -14,34 +14,22 @@ jobs:
       - name: Setup python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.14'
+
+      - name: Instalar pytest y paquete para JSON
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-json-report
+          
       - name: Run test and generate JSON
         # 'if: always()' asegura que el JSON se cree incluso si una prueba falla
         if: always()
         run: |
-          python -c "
-          import unittest, json
-          # Cargar y ejecutar las pruebas de TestOperaciones.py
-          loader = unittest.TestLoader()
-          suite = loader.discover(start_dir='.', pattern='TestOperaciones.py')
-          runner = unittest.TextTestRunner(verbosity=0)
-          result = runner.run(suite)
-
-          # Construir la estructura del JSON
-           data = {
-              'total_pruebas': result.testsRun,
-              'exitosas': result.testsRun - len(result.failures) - len(result.errors),
-              'fallos': len(result.failures),
-              'errores': len(result.errors),
-              'resultado_global': 'PASSED' if result.wasSuccessful() else 'FAILED'
-          }
-          # Guardar el JSON en el disco
-          with open('ResultadosTestOperaciones.json', 'w', encoding='utf-8') as f:
-              json.dump(data, f, indent=4, ensure_ascii=False)
-          "
-        #run: python ./TestOperaciones.py
+         pytest TestOperaciones.py --json-report --json-report-file=ResultadosTestOperaciones.json
+         #run: python ./TestOperaciones.py
         
       - name: commit and push changes
+        if: always()
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "chore: resultados de pruebas [skip ci]"
